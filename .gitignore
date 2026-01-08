@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+vendor/
+
+# Build artifacts
+dist/
+build/
+out/
+.next/
+target/
+
+# Cache
+.cache/
+*.log
+coverage/
+htmlcov/
+.coverage
+coverage.out
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+.env.local
+.env.*.local
