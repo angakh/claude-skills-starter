@@ -6,7 +6,7 @@ A curated collection of 12 essential slash commands (skills) for [Claude Code](h
 
 Claude Code supports custom slash commands (called "skills") that extend Claude's capabilities with project-specific workflows. This repository provides battle-tested skills that handle common development tasks: testing, quality checks, git workflows, dependency management, and more.
 
-These skills are designed to work seamlessly with Claude's multi-agent capabilities, allowing you to run multiple operations in parallel (e.g., `/quality` while working on code, or checking `/status` while investigating a bug).
+These skills are designed to work seamlessly with Claude's multi-agent capabilities, allowing you to run multiple operations in parallel (e.g., `/quality` while working on code, or checking `/overview` while investigating a bug).
 
 ## Who is This For?
 
@@ -36,7 +36,7 @@ These skills are designed to work seamlessly with Claude's multi-agent capabilit
    ```
    /test
    /quality
-   /status
+   /overview
    ```
 
 ### Windows
@@ -66,7 +66,7 @@ These skills are designed to work seamlessly with Claude's multi-agent capabilit
    ```
    /test
    /quality
-   /status
+   /overview
    ```
 
 ## Included Skills
@@ -80,7 +80,7 @@ These skills are designed to work seamlessly with Claude's multi-agent capabilit
 | `/pr-fetch` | Fetch PR branch locally, show diff, and run tests |
 | `/quality` | Run lint, typecheck, and tests in sequence with fail-fast behavior |
 | `/scaffold` | Generate boilerplate (components, APIs, tests, utils) |
-| `/status` | Pre-compute comprehensive project context (git, deps, coverage, builds) |
+| `/overview` | Pre-compute comprehensive project context (git, deps, coverage, builds) |
 | `/test` | Auto-detect and run tests with coverage |
 | `/update-docs` | Update documentation based on changes made to commands and project structure |
 | `/verify` | Start dev server, run health checks, verify app is working |
@@ -159,4 +159,4 @@ Built for the Claude Code community. These skills emerged from real-world usage 
 
 ---
 
-**Ready to supercharge your workflow?** Start with `/status` to see your project at a glance, then explore the other skills as you need them.
+**Ready to supercharge your workflow?** Start with `/overview` to see your project at a glance, then explore the other skills as you need them.

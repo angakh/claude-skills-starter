@@ -8,7 +8,7 @@ Detailed documentation for each skill in the claude-skills-starter collection.
 
 1. [/test](#test) - Auto-detect and run tests with coverage
 2. [/quality](#quality) - Run lint, typecheck, and tests
-3. [/status](#status) - Pre-compute project context
+3. [/overview](#overview) - Pre-compute project context
 4. [/commit](#commit) - Smart commit workflow
 5. [/pr-create](#pr-create) - Create pull request
 6. [/pr-create-ga](#pr-create-ga) - Create PR with GitHub Actions integration
@@ -143,7 +143,7 @@ Claude: [Makes changes] → [Runs /quality] → [Runs /commit]
 
 ---
 
-## /status
+## /overview
 
 **Pre-compute comprehensive project context**
 
@@ -161,7 +161,7 @@ Generates a complete status report of your project including git status, branch 
 ### Example Invocation
 
 ```bash
-/status
+/overview
 ```
 
 ### Example Output
@@ -217,12 +217,12 @@ BUILD_DIR="dist"  # or build, out, target, etc.
 
 ### Multi-Agent Use Case
 
-Run `/status` at the beginning of multi-step tasks to give Claude complete context. Particularly useful before refactoring or debugging sessions.
+Run `/overview` at the beginning of multi-step tasks to give Claude complete context. Particularly useful before refactoring or debugging sessions.
 
 **Pattern:**
 ```
 User: "Help me debug the authentication flow"
-Claude: [Runs /status to understand current state] → [Investigates based on context]
+Claude: [Runs /overview to understand current state] → [Investigates based on context]
 ```
 
 ---

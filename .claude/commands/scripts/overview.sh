@@ -1,6 +1,6 @@
 #!/bin/bash
-# /status - Pre-compute comprehensive project context
-# Usage: /status
+# /overview - Pre-compute comprehensive project context
+# Usage: /overview
 
 # ============================================
 # CUSTOMIZE THESE FOR YOUR PROJECT
