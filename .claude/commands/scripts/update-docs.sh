@@ -336,7 +336,7 @@ EOF
 
 # Main SKILLS.md update orchestrator
 update_skills() {
-    echo "Step 4/5: Updating SKILLS.md..."
+    echo "Step 4/5: Analyzing SKILLS.md coverage..."
 
     if [ ! -f "SKILLS.md" ]; then
         echo "⚠️  SKILLS.md not found, skipping..."
@@ -364,7 +364,34 @@ update_skills() {
         [ "$VERBOSE" = true ] && echo "  ℹ Clarification note already present"
     fi
 
-    echo "✅ SKILLS.md updated ($updates changes)"
+    # Check which commands are missing documentation
+    echo ""
+    echo "  Checking documentation coverage..."
+    local missing_commands=()
+
+    for cmd in "${!COMMANDS[@]}"; do
+        # Check if command has a dedicated section in SKILLS.md
+        if ! grep -q "^## /$cmd" SKILLS.md; then
+            missing_commands+=("$cmd")
+        fi
+    done
+
+    if [ ${#missing_commands[@]} -gt 0 ]; then
+        echo ""
+        echo "  ⚠️  Commands missing detailed documentation in SKILLS.md:"
+        for cmd in "${missing_commands[@]}"; do
+            echo "     - /$cmd: ${COMMANDS[$cmd]}"
+        done
+        echo ""
+        echo "  ℹ️  Claude will need to generate documentation for these commands."
+        echo "     The bash script only handles mechanical updates (counts, paths, tables)."
+        echo "     Content generation requires Claude's intelligence."
+    else
+        echo "  ✅ All commands are documented in SKILLS.md"
+    fi
+
+    echo ""
+    echo "✅ SKILLS.md analysis complete ($updates mechanical updates)"
     echo ""
 }
 
@@ -389,11 +416,11 @@ generate_summary() {
 
     echo "Commands Available:"
     for cmd in $(echo "${!COMMANDS[@]}" | tr ' ' '\n' | sort); do
-        echo "  /$cmd"
+        echo "  /$cmd - ${COMMANDS[$cmd]}"
     done
     echo ""
 
-    echo "Documentation Files Updated:"
+    echo "Mechanical Updates Completed:"
     for doc in "${DOCS_TO_UPDATE[@]}"; do
         if [ -f "$doc.backup" ]; then
             echo "  ✅ $doc (backup: $doc.backup)"
@@ -405,16 +432,41 @@ generate_summary() {
     done
     echo ""
 
-    echo "Next Steps:"
-    echo "  1. Review updated files:"
+    # Check for missing documentation
+    local missing_docs=()
+    for cmd in "${!COMMANDS[@]}"; do
+        if [ -f "SKILLS.md" ] && ! grep -q "^## /$cmd" SKILLS.md; then
+            missing_docs+=("$cmd")
+        fi
+    done
+
+    if [ ${#missing_docs[@]} -gt 0 ]; then
+        echo "⚠️  CLAUDE ACTION REQUIRED:"
+        echo ""
+        echo "The following commands need detailed documentation in SKILLS.md:"
+        for cmd in "${missing_docs[@]}"; do
+            echo "  - /$cmd"
+        done
+        echo ""
+        echo "This bash script can only do mechanical updates (counts, paths, tables)."
+        echo "Claude needs to:"
+        echo "  1. Read each command's .md and .sh files"
+        echo "  2. Generate comprehensive documentation following SKILLS.md patterns"
+        echo "  3. Add sections for missing commands"
+        echo "  4. Update the Table of Contents"
+        echo ""
+    fi
+
+    echo "Next Steps for Review:"
+    echo "  1. Review mechanical updates:"
     echo "     git diff README.md"
     echo "     git diff CUSTOMIZING.md"
+    echo "  2. If commands are missing from SKILLS.md, Claude will generate docs"
+    echo "  3. Review all changes:"
     echo "     git diff SKILLS.md"
-    echo "  2. Or compare with backups:"
-    echo "     diff README.md README.md.backup"
-    echo "  3. Delete backups if satisfied: rm *.backup"
+    echo "  4. Delete backups when satisfied: rm *.backup"
     if [ "$AUTO_COMMIT_DOCS" = false ]; then
-        echo "  4. Commit changes: git add *.md && git commit -m 'docs: update command structure'"
+        echo "  5. Commit changes: git add *.md && git commit -m 'docs: update documentation'"
     fi
     echo ""
 }

@@ -11,11 +11,13 @@ Detailed documentation for each skill in the claude-skills-starter collection.
 3. [/status](#status) - Pre-compute project context
 4. [/commit](#commit) - Smart commit workflow
 5. [/pr-create](#pr-create) - Create pull request
-6. [/pr-fetch](#pr-fetch) - Fetch PR branch locally
-7. [/verify](#verify) - Start app and run health checks
-8. [/deps](#deps) - Check dependencies and security
-9. [/scaffold](#scaffold) - Generate boilerplate code
-10. [/clean](#clean) - Reset project to clean state
+6. [/pr-create-ga](#pr-create-ga) - Create PR with GitHub Actions integration
+7. [/pr-fetch](#pr-fetch) - Fetch PR branch locally
+8. [/verify](#verify) - Start app and run health checks
+9. [/deps](#deps) - Check dependencies and security
+10. [/scaffold](#scaffold) - Generate boilerplate code
+11. [/clean](#clean) - Reset project to clean state
+12. [/update-docs](#update-docs) - Update documentation based on project changes
 
 ---
 
@@ -359,6 +361,87 @@ Final step in a complete feature workflow. Often follows `/commit` after pushing
 ```
 User: "Finish this feature and create a PR"
 Claude: [Completes work] → [Runs /quality] → [Runs /commit] → [Runs /pr-create]
+```
+
+---
+
+## /pr-create-ga
+
+**Create PR with GitHub Actions integration**
+
+### Description
+
+An advanced variant of `/pr-create` that includes GitHub Actions webhook integration. Creates a pull request with auto-generated description and optionally triggers automated review workflows via GitHub Actions.
+
+### When to Use
+
+- When you have automated review workflows set up in GitHub Actions
+- For projects with CI/CD pipelines that need to be triggered on PR creation
+- When you want to integrate PR creation with custom automation
+- For teams using GitHub Actions for automated code review, security scanning, or deployment previews
+
+### Example Invocation
+
+```bash
+/pr-create-ga
+/pr-create-ga develop  # Specify base branch
+```
+
+### Example Output
+
+```
+🚀 Creating Pull Request (with GitHub Actions)
+
+  From: feature/user-auth
+  To:   main
+
+Step 1/5: Running final quality checks...
+✅ Quality checks passed
+
+Step 2/5: Pushing branch to remote...
+✅ Branch pushed
+
+Step 3/5: Generating PR description...
+✅ Description generated
+
+Step 4/5: Creating pull request...
+✅ Pull request created: #123
+
+Step 5/5: Triggering GitHub Actions workflow...
+✅ Workflow triggered: pr-review.yml
+
+   https://github.com/user/repo/pull/123
+```
+
+### What to Customize
+
+```bash
+DEFAULT_BASE_BRANCH="main"
+RUN_FINAL_CHECKS=true
+FINAL_CHECK_COMMAND="./.claude/commands/scripts/quality.sh"
+AUTO_OPEN_BROWSER=false
+
+# GitHub Actions webhook configuration
+ENABLE_GA_WEBHOOK=false  # Set to true to enable
+GA_WEBHOOK_URL=""  # Your GitHub Actions webhook URL
+GA_WORKFLOW_ID="pr-review.yml"  # The workflow to trigger
+```
+
+### Multi-Agent Use Case
+
+Use when you have sophisticated CI/CD pipelines that need to be triggered immediately upon PR creation. The webhook integration allows for custom automation beyond standard GitHub PR triggers.
+
+**Pattern:**
+```
+User: "Create a PR and trigger the review workflow"
+Claude: [Runs /quality] → [Runs /pr-create-ga] → [Workflow triggers automated review]
+```
+
+**Advanced Pattern:**
+```
+User: "Complete feature with full automation"
+Claude: [Implements feature] → [Runs /test] → [Runs /commit] → [Runs /pr-create-ga]
+       → [GitHub Actions runs security scan, deploys preview, notifies team]
 ```
 
 ---
@@ -711,6 +794,123 @@ Run when things get weird or before switching contexts. Usually a standalone com
 User: "Clean everything and rebuild"
 Claude: [Runs /clean --force] → [Runs install commands] → [Runs build]
 ```
+
+---
+
+## /update-docs
+
+**Update documentation based on project changes**
+
+### Description
+
+A hybrid command that combines bash automation with Claude's intelligence to keep documentation in sync with your project structure. The bash script handles mechanical updates (command counts, file paths, tables), while Claude generates comprehensive documentation for new or missing commands.
+
+### When to Use
+
+- After adding new slash commands to `.claude/commands/`
+- When command descriptions or configurations change
+- After restructuring the command architecture
+- Before creating a PR that includes documentation changes
+- Periodically to ensure docs stay in sync with code
+
+### Example Invocation
+
+```bash
+/update-docs
+```
+
+### Example Output
+
+```
+📚 Updating Documentation...
+
+Step 1/5: Analyzing command structure...
+  Found 12 markdown command files
+  Found 12 bash scripts
+✅ Structure analyzed
+
+Step 2/5: Updating README.md...
+  ✓ Updated command count to 12
+  ✓ Updated command table
+✅ README.md updated (2 changes)
+
+Step 3/5: Updating CUSTOMIZING.md...
+✅ CUSTOMIZING.md updated (0 changes)
+
+Step 4/5: Analyzing SKILLS.md coverage...
+  ⚠️  Commands missing detailed documentation in SKILLS.md:
+     - /new-command: Description of new command
+
+  ℹ️  Claude will need to generate documentation for these commands.
+✅ SKILLS.md analysis complete
+
+Step 5/5: Generating summary...
+
+⚠️  CLAUDE ACTION REQUIRED:
+The following commands need detailed documentation in SKILLS.md:
+  - /new-command
+
+Claude will now:
+  1. Read the command's .md and .sh files
+  2. Generate comprehensive documentation
+  3. Add it to SKILLS.md following existing patterns
+  4. Update the Table of Contents
+```
+
+### What to Customize
+
+```bash
+# Which documentation files to update
+DOCS_TO_UPDATE=("README.md" "CUSTOMIZING.md" "SKILLS.md")
+
+# Auto-commit changes after updating (default: false for safety)
+AUTO_COMMIT_DOCS=false
+
+# Show detailed progress messages
+VERBOSE=true
+```
+
+### How It Works
+
+This command uses a **two-phase approach**:
+
+**Phase 1: Bash Script (Mechanical Updates)**
+- Scans `.claude/commands/*.md` to discover all commands
+- Updates command counts in README.md (e.g., "10 essential" → "12 essential")
+- Regenerates command tables from current command descriptions
+- Updates file paths for the dual-file architecture
+- Adds architecture explanation sections if missing
+- Identifies which commands lack detailed documentation
+
+**Phase 2: Claude (Content Generation)**
+- Reads command definitions and implementations
+- Generates comprehensive documentation following SKILLS.md patterns
+- Includes: Description, When to Use, Examples, Customization, Multi-Agent patterns
+- Updates Table of Contents
+- Ensures consistency across all documentation files
+
+### Multi-Agent Use Case
+
+Run after making changes to commands or before finalizing documentation updates. Often used in combination with `/commit` to ensure docs are updated before committing.
+
+**Pattern:**
+```
+User: "I added a new command, update the docs"
+Claude: [Runs /update-docs] → [Reviews output] → [Generates missing docs] → [Runs /commit]
+```
+
+**Advanced Pattern:**
+```
+User: "Refactor the command structure and update all docs"
+Claude: [Makes structural changes] → [Runs /update-docs] → [Reviews diffs] → [Runs /quality] → [Runs /commit]
+```
+
+### Tips
+
+- **Review before committing**: The script creates `.backup` files so you can review changes with `git diff` or `diff file.md file.md.backup`
+- **Customize for your project**: Edit the bash script to add your own documentation update patterns
+- **Extend the script**: Add custom update functions following the patterns in the script
+- **Safe by default**: `AUTO_COMMIT_DOCS=false` prevents accidental commits
 
 ---
 
