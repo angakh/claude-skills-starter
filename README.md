@@ -1,6 +1,6 @@
 # Claude Skills Starter
 
-A curated collection of 12 essential slash commands (skills) for [Claude Code](https://claude.com/claude-code) that supercharge your development workflow. This is a **fork-and-customize template**, not a maintained package - copy what you need and adapt it to your project.
+A curated collection of 13 slash commands (skills) for [Claude Code](https://claude.com/claude-code) that supercharge your development workflow. This is a **fork-and-customize template**, not a maintained package - copy what you need and adapt it to your project.
 
 ## What is This?
 
@@ -84,6 +84,7 @@ These skills are designed to work seamlessly with Claude's multi-agent capabilit
 | `/test` | Auto-detect and run tests with coverage |
 | `/update-docs` | Update documentation based on changes made to commands and project structure |
 | `/verify` | Start dev server, run health checks, verify app is working |
+| `/design-pipeline` | PRD → user stories → UX spec → interactive prototype → design review |
 
 **Advanced variant:** `/pr-create-ga` - Create PR with GitHub Actions integration for automated review workflows
 

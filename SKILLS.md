@@ -18,6 +18,7 @@ Detailed documentation for each skill in the claude-skills-starter collection.
 10. [/scaffold](#scaffold) - Generate boilerplate code
 11. [/clean](#clean) - Reset project to clean state
 12. [/update-docs](#update-docs) - Update documentation based on project changes
+13. [/design-pipeline](#design-pipeline) - PRD → user stories → UX spec → prototype → design review
 
 ---
 
@@ -911,6 +912,116 @@ Claude: [Makes structural changes] → [Runs /update-docs] → [Reviews diffs] �
 - **Customize for your project**: Edit the bash script to add your own documentation update patterns
 - **Extend the script**: Add custom update functions following the patterns in the script
 - **Safe by default**: `AUTO_COMMIT_DOCS=false` prevents accidental commits
+
+---
+
+## /design-pipeline
+
+**PRD → user stories → UX spec → interactive prototype → design review**
+
+### Description
+
+A four-step linear pipeline that transforms a PRD into a reviewed interactive prototype. Each step plays a distinct role: product manager writes user stories, UX designer produces a spec, prototype builder builds the demo, and a design reviewer evaluates it against acceptance criteria. If the reviewer finds blocking gaps, it kicks back to the responsible step and re-runs — up to 2 revision cycles — before surfacing results for human review.
+
+All output files are prefixed with `pm-` for easy sharing with product managers. The prototype folder is excluded from this prefix.
+
+Unlike the other skills in this collection, `/design-pipeline` is **markdown-only** — it contains no bash script. All logic runs entirely through Claude's reasoning.
+
+### When to Use
+
+- Turning a PRD into a shareable prototype without involving developers
+- Validating feature ideas with stakeholders before engineering starts
+- Producing structured user stories and a UX spec as design artifacts
+- Getting a fast interactive demo from a written brief
+
+### Example Invocation
+
+```bash
+/design-pipeline DS-01 docs/requirements/DS-01-feature.md
+/design-pipeline DS-01 docs/requirements/DS-01-feature.md simple    # default
+/design-pipeline DS-01 docs/requirements/DS-01-feature.md advanced  # Vite React app
+```
+
+### Output Structure
+
+```
+docs/designs/<STORY_ID>/
+├── pm-user-stories.md       ← Step 1: user stories with Given/When/Then AC
+├── pm-ux-spec.md            ← Step 2: flows, screens, components, interactions
+├── prototype/
+│   └── index.html           ← Step 3: simple mode (self-contained, double-click to open)
+│   └── (or Vite React app)  ← Step 3: advanced mode (npm install && npm run dev)
+└── pm-design-review.md      ← Step 4: verdict + acceptance criteria checklist
+```
+
+### Example Output
+
+```
+=== Design Pipeline Complete ===
+
+Story ID:  DS-01
+PRD:       docs/requirements/DS-01-feature.md
+Mode:      simple
+Revisions: 1 revision cycle(s) completed
+
+1. User Stories     → docs/designs/DS-01/pm-user-stories.md
+   3 stories written with acceptance criteria
+
+2. UX Spec          → docs/designs/DS-01/pm-ux-spec.md
+   5 screens defined, 3 user flows documented
+
+3. Prototype        → docs/designs/DS-01/prototype/index.html
+   Mode: simple — open index.html in a browser
+
+4. Design Review    → docs/designs/DS-01/pm-design-review.md
+   Verdict: Ready for Stakeholder Review
+   Blocking gaps remaining: 0
+
+Status: Ready for stakeholder review
+```
+
+### Modes
+
+| Mode | Output | How to open |
+|------|--------|-------------|
+| `simple` (default) | Single self-contained `index.html` | Double-click in Finder/Explorer |
+| `advanced` | Vite React project in `prototype/` | `npm install && npm run dev` |
+
+### Revision Loop
+
+If the design reviewer finds blocking gaps, it identifies which step is responsible and re-runs from there:
+
+| Gap type | Owner | Re-runs |
+|----------|-------|---------|
+| Spec was clear, prototype missed it | Step 3 (Prototype Builder) | Steps 3 → 4 |
+| Spec was ambiguous or incomplete | Step 2 (UX Designer) | Steps 2 → 3 → 4 |
+| Stories lacked detail for a good spec | Step 1 (Product Manager) | Steps 1 → 2 → 3 → 4 |
+
+Maximum 2 revision cycles. After that, remaining gaps are flagged for human review.
+
+### What to Customize
+
+This skill has no bash script — to customize behavior, edit `.claude/commands/design-pipeline.md` directly:
+
+```
+docs/designs/          # Change output root path (find/replace throughout the file)
+simple                 # Change default mode
+2                      # Change max revision cycles
+```
+
+### Non-Technical User Guide
+
+See [DESIGN-PIPELINE-GUIDE.md](DESIGN-PIPELINE-GUIDE.md) for a plain-language walkthrough aimed at product managers and designers who are new to Claude Code.
+
+### Multi-Agent Use Case
+
+This skill runs sequentially, not in parallel — each step depends on the previous step's output. It is best used as a standalone pipeline rather than combined with other skills concurrently.
+
+**Pattern:**
+```
+User: "Turn this PRD into a prototype we can show stakeholders"
+Claude: [Runs /design-pipeline] → [Returns prototype + review in one pass]
+```
 
 ---
 
